@@ -1180,7 +1180,7 @@ marks-api-7d9f8c6b4-w4tnb   1/1     Running   0          12s`,
           code: `import boto3
 
 s3 = boto3.client("s3", region_name="ap-south-1")
-BUCKET = "ds-lab-bucket-24102a030088"
+BUCKET = "ds-lab-bucket-24102a030103"
 
 s3.create_bucket(
     Bucket=BUCKET,
@@ -1202,12 +1202,12 @@ objects   : ['notes/module1.txt']`,
 s3 = boto3.client("s3", region_name="ap-south-1")
 url = s3.generate_presigned_url(
     "get_object",
-    Params={"Bucket": "ds-lab-bucket-24102a030088", "Key": "notes/module1.txt"},
+    Params={"Bucket": "ds-lab-bucket-24102a030103", "Key": "notes/module1.txt"},
     ExpiresIn=300,
 )
 print(url.split("?")[0])
 print("expires in: 300 seconds")`,
-          output: `https://ds-lab-bucket-24102a030088.s3.ap-south-1.amazonaws.com/notes/module1.txt
+          output: `https://ds-lab-bucket-24102a030103.s3.ap-south-1.amazonaws.com/notes/module1.txt
 expires in: 300 seconds`,
         },
       ],

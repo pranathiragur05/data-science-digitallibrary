@@ -29,9 +29,10 @@ Every personal detail lives in **`src/data/student.ts`**:
 
 ```ts
 export const student = {
-  name: 'Manchala Bhargavi',
-  roll: '24102A030088',
+  name: 'Ragur Pranathi',
+  roll: '24102A030103',
   programme: 'B.Tech (Data Science)',
+  year: 'Semester 6',
   // …
 }
 ```

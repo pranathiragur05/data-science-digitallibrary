@@ -5,21 +5,23 @@
  */
 
 export const student = {
-  name: 'Manchala Bhargavi',
-  initials: 'MB',
-  roll: '24102A030088',
+  name: 'Ragur Pranathi',
+  initials: 'RP',
+  roll: '24102A030103',
   programme: 'B.Tech (Data Science)',
   department: 'Computer Science & Engineering (Data Science)',
   section: '2',
-  year: 'II Year',
+  year: 'Semester 6',
   university: 'Mohan Babu University',
   faculty: 'S. Bosubabu',
   facultyRole: 'Assistant Professor',
   facultySubject: 'Data Science',
   location: 'Tirupati, Andhra Pradesh',
-  linkedin: 'https://www.linkedin.com/in/manchala-bhargavi-aa65222ba/',
-  github: 'https://github.com/manchalabhargavi307-afk',
-  since: '2022',
+  // Fill these in with your own profile URLs — links hide when empty.
+  linkedin: '',
+  github: '',
+  since: '2024',
+  session: '2024—28',
 }
 
 export const site = {

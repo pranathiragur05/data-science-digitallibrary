@@ -37,7 +37,7 @@ export default function IdCard() {
               <strong>{student.university}</strong>
               <small>{student.department}</small>
             </div>
-            <span className="idcard-session">{student.since}—26</span>
+            <span className="idcard-session">{student.session}</span>
           </header>
 
           <div className="idcard-body">
@@ -81,12 +81,16 @@ export default function IdCard() {
             <div><dt>Subjects</dt><dd>{codes}</dd></div>
           </dl>
           <div className="id-links">
-            <a className="text-link" href={student.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn <AppIcon name="external" width={12} height={12} />
-            </a>
-            <a className="text-link" href={student.github} target="_blank" rel="noreferrer">
-              GitHub <AppIcon name="external" width={12} height={12} />
-            </a>
+            {student.linkedin ? (
+              <a className="text-link" href={student.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn <AppIcon name="external" width={12} height={12} />
+              </a>
+            ) : null}
+            {student.github ? (
+              <a className="text-link" href={student.github} target="_blank" rel="noreferrer">
+                GitHub <AppIcon name="external" width={12} height={12} />
+              </a>
+            ) : null}
           </div>
         </div>
       </div>

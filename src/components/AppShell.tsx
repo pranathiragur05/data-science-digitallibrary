@@ -129,8 +129,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="foot-links">
             <Link to="/about">Colophon</Link>
             <Link to="/id-card">ID card</Link>
-            <a href={student.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href={student.github} target="_blank" rel="noreferrer">GitHub</a>
+            {student.linkedin ? (
+              <a href={student.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+            ) : null}
+            {student.github ? (
+              <a href={student.github} target="_blank" rel="noreferrer">GitHub</a>
+            ) : null}
           </div>
           <p className="foot-note">
             {site.edition} · built for {student.programme} · progress saved on this device
