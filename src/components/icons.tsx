@@ -63,6 +63,15 @@ export const Icon = {
       <path d="M3 12.5h18" />
     </svg>
   ),
+  trophy: (p: P) => (
+    <svg {...base(p)}>
+      <path d="M8 4h8v5.5a4 4 0 0 1-8 0V4Z" />
+      <path d="M8 6H5.5a2.5 2.5 0 0 0 0 5H8.4" />
+      <path d="M16 6h2.5a2.5 2.5 0 0 1 0 5h-2.4" />
+      <path d="M12 13.5V17" />
+      <path d="M9.6 17h4.8c.4 1.6.9 2.4 1.6 3H8c.7-.6 1.2-1.4 1.6-3Z" />
+    </svg>
+  ),
   card: (p: P) => (
     <svg {...base(p)}>
       <rect x="2.5" y="5.5" width="19" height="13" rx="2" />

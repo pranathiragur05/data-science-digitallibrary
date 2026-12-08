@@ -11,14 +11,14 @@ export const navGroups: NavGroup[] = [
       { to: '/', label: 'Home', icon: 'home' },
       { to: '/subjects', label: 'Subjects', icon: 'layers' },
       { to: '/modules', label: 'Modules', icon: 'book' },
-      { to: '/labs', label: 'Lab directory', icon: 'flask' },
+      { to: '/labs', label: 'Labs', icon: 'flask' },
     ],
   },
   {
     label: 'Practice',
     links: [
-      { to: '/playground', label: 'Python playground', icon: 'terminal' },
-      { to: '/skills', label: 'Skills & challenges', icon: 'compass' },
+      { to: '/playground', label: 'Playground', icon: 'terminal' },
+      { to: '/skills', label: 'Skills', icon: 'compass' },
       { to: '/careers', label: 'Careers', icon: 'briefcase' },
     ],
   },

@@ -221,7 +221,8 @@ export default function Home() {
 
           <div className="stack">
             <div className="stack-label">
-              <span className="swatch swatch-gold" /> {role ? 'Recommended hackathons' : 'Open hackathons'}
+              <AppIcon name="trophy" width={13} height={13} />
+              {role ? 'Recommended hackathons' : 'Open hackathons'}
             </div>
             {picks.map((h) => (
               <div className="mini-event" key={h.id}>

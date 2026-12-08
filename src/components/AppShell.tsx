@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { navGroups } from '../lib/nav'
 import { useProgress } from '../lib/progress'
 import { site, student } from '../data/student'
@@ -9,14 +9,8 @@ import { CommandPalette } from './CommandPalette'
 const flatLinks = navGroups.flatMap((g) => g.links)
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const [drawer, setDrawer] = useState(false)
   const [palette, setPalette] = useState(false)
-  const { pathname } = useLocation()
   const { stats } = useProgress()
-
-  useEffect(() => {
-    setDrawer(false)
-  }, [pathname])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -24,20 +18,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         e.preventDefault()
         setPalette((p) => !p)
       }
-      if (e.key === 'Escape') setDrawer(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const section =
-    pathname === '/'
-      ? 'Home'
-      : flatLinks.find((l) => l.to !== '/' && pathname.startsWith(l.to))?.label ?? 'Library'
-
   return (
     <div className="shell">
-      <aside className={`rail ${drawer ? 'is-open' : ''}`}>
+      <header className="topnav">
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32">
@@ -51,71 +39,45 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </Link>
 
-        <nav className="rail-nav" aria-label="Primary">
-          {navGroups.map((group) => (
-            <div className="rail-group" key={group.label}>
-              <p className="rail-label">{group.label}</p>
-              {group.links.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.to === '/'}
-                  className={({ isActive }) => `rail-link ${isActive ? 'is-active' : ''}`}
-                >
-                  <AppIcon name={link.icon} width={16} height={16} />
-                  <span>{link.label}</span>
-                </NavLink>
-              ))}
-            </div>
+        <nav className="topnav-nav" aria-label="Primary">
+          {flatLinks.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === '/'}
+              aria-label={link.label}
+              title={link.label}
+              className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`}
+            >
+              <AppIcon name={link.icon} width={15} height={15} />
+              <span>{link.label}</span>
+            </NavLink>
           ))}
         </nav>
 
-        <div className="rail-foot">
-          <Link to="/id-card" className="rail-student">
-            <span className="avatar">{student.initials}</span>
-            <span className="rail-student-text">
-              <strong>{student.name}</strong>
-              <small>{student.roll}</small>
+        <div className="topnav-right">
+          <Link
+            to="/skills"
+            className="topnav-streak"
+            title={`${stats.streak}-day streak · ${stats.mastery}% mastery`}
+          >
+            <AppIcon name="spark" width={13} height={13} />
+            <span>
+              {stats.streak}d · {stats.mastery}%
             </span>
           </Link>
-          <div className="rail-streak">
-            <AppIcon name="spark" width={13} height={13} />
-            <span>{stats.streak}-day streak</span>
-            <em>{stats.mastery}% mastery</em>
-          </div>
+          <button className="search-trigger" onClick={() => setPalette(true)}>
+            <AppIcon name="search" width={15} height={15} />
+            <span>Search the library</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <Link to="/id-card" className="topbar-avatar" title={student.name}>
+            {student.initials}
+          </Link>
         </div>
-      </aside>
-
-      {drawer ? (
-        <button className="rail-scrim" aria-label="Close menu" onClick={() => setDrawer(false)} />
-      ) : null}
+      </header>
 
       <div className="shell-main">
-        <header className="topbar">
-          <button className="icon-btn rail-toggle" onClick={() => setDrawer(true)} aria-label="Open menu">
-            <AppIcon name="menu" width={18} height={18} />
-          </button>
-
-          <div className="topbar-crumb">
-            <Link to="/" className="crumb-root">
-              {site.name}
-            </Link>
-            <span className="crumb-sep">/</span>
-            <span>{section}</span>
-          </div>
-
-          <div className="topbar-right">
-            <button className="search-trigger" onClick={() => setPalette(true)}>
-              <AppIcon name="search" width={15} height={15} />
-              <span>Search the library</span>
-              <kbd>Ctrl K</kbd>
-            </button>
-            <Link to="/id-card" className="topbar-avatar" title={student.name}>
-              {student.initials}
-            </Link>
-          </div>
-        </header>
-
         <main className="main">{children}</main>
 
         <footer className="site-foot">
