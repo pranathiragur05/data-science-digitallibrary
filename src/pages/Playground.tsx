@@ -194,11 +194,11 @@ export default function Playground() {
       if (figures && typeof figures.destroy === 'function') figures.destroy()
 
       setImages(Array.isArray(list) ? list.slice(0, 4) : [])
-      setStdout(out.join(''))
+      setStdout(out.join('\n'))
       setPhase('ready')
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
-      setStdout(out.join(''))
+      setStdout(out.join('\n'))
       setError(message.trim())
       setPhase('error')
     } finally {
