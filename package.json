@@ -1,9 +1,9 @@
 {
-  "name": "aurum-digital-library",
+  "name": "pranathi-digital-library",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Aurum — a digital library and in-browser Python lab for Data Science & Cloud Computing.",
+  "description": "A digital library and in-browser Python lab for Data Science & Cloud Computing.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",

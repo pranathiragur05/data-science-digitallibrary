@@ -18,15 +18,15 @@ export const student = {
   facultySubject: 'Data Science',
   location: 'Tirupati, Andhra Pradesh',
   // Fill these in with your own profile URLs — links hide when empty.
-  linkedin: '',
-  github: '',
+  linkedin: 'https://www.linkedin.com/in/pranathi-ragur-891355381/',
+  github: 'https://github.com/pranathiragur05',
   since: '2024',
   session: '2024—28',
 }
 
 export const site = {
-  name: 'Aurum',
-  fullName: 'Aurum Digital Library',
+  name: 'Pranathi',
+  fullName: 'Pranathi’s Digital Library',
   tagline: 'A quiet place to read, run and remember.',
   edition: '2026 edition',
   lastOpened: '22DS102006',

@@ -1,4 +1,4 @@
-# Aurum — Digital Library & Python Lab
+# Pranathi’s Digital Library & Python Lab
 
 A personal digital library for **Data Science** and **Cloud Computing**: lecture notes, sixteen lab
 experiments, an in-browser Python runtime, progress tracking, skill roadmaps and a printable ID card.

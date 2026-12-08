@@ -44,6 +44,18 @@ export default function About() {
             {student.section}, {student.university}. The library is a static application: no account,
             no server, no analytics.
           </p>
+          <div className="about-links">
+            {student.linkedin ? (
+              <a className="text-link" href={student.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn <AppIcon name="external" width={12} height={12} />
+              </a>
+            ) : null}
+            {student.github ? (
+              <a className="text-link" href={student.github} target="_blank" rel="noreferrer">
+                GitHub <AppIcon name="external" width={12} height={12} />
+              </a>
+            ) : null}
+          </div>
         </Card>
 
         <Card className="about-card">
