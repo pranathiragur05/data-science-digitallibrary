@@ -3,11 +3,12 @@ import { getSubject, subjects } from '../data/subjects'
 import { hackathons, roles } from '../data/careers'
 import { challenges } from '../data/skills'
 import { useProgress } from '../lib/progress'
-import { site, student } from '../data/student'
+import { student } from '../data/student'
 import { subjectProgress } from '../lib/derive'
 import { Btn, Card, Ring, SectionHead } from '../components/ui'
 import { AppIcon } from '../components/icons'
 import { ModuleRow, SubjectPlate } from '../components/rows'
+import { StudentCard } from '../components/StudentCard'
 
 export default function Home() {
   const { state, stats, toggle, isDone } = useProgress()
@@ -74,22 +75,37 @@ export default function Home() {
           </dl>
         </div>
 
-        <Card className="hero-card">
-          <p className="kicker">Continue reading</p>
-          <p className="hero-card-code">{site.lastOpened}</p>
-          <h2 className="serif">Data Science</h2>
-          <p className="muted small">{ds.tagline}</p>
-          <div className="hero-card-ring">
-            <Ring value={subjectProgress(ds, state)} size={84} caption="complete" />
-            <div className="hero-card-facts">
-              <span><strong>{ds.modules.length}</strong> modules</span>
-              <span><strong>{ds.labs.length}</strong> lab experiments</span>
-              <span><strong>{ds.faculty}</strong> faculty</span>
-            </div>
+        <Card className="hero-card hero-id">
+          <div className="hero-id-head">
+            <p className="kicker">Student ID</p>
+            <span className="mono muted">{student.session}</span>
           </div>
-          <Btn to="/subjects/data-science" variant="outline" icon="arrow">
-            Resume the subject
-          </Btn>
+
+          <StudentCard compact />
+
+          <dl className="hero-id-facts">
+            <div><dt>Roll number</dt><dd className="mono">{student.roll}</dd></div>
+            <div><dt>Programme</dt><dd>{student.programme}</dd></div>
+            <div><dt>Semester</dt><dd>{student.year}</dd></div>
+            <div><dt>Section</dt><dd>{student.section}</dd></div>
+            <div><dt>Faculty</dt><dd>{student.faculty}</dd></div>
+          </dl>
+
+          <div className="hero-id-actions">
+            <Btn to="/id-card" variant="outline" icon="arrow">
+              View ID card
+            </Btn>
+            {student.linkedin ? (
+              <a className="text-link" href={student.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn <AppIcon name="external" width={12} height={12} />
+              </a>
+            ) : null}
+            {student.github ? (
+              <a className="text-link" href={student.github} target="_blank" rel="noreferrer">
+                GitHub <AppIcon name="external" width={12} height={12} />
+              </a>
+            ) : null}
+          </div>
         </Card>
       </section>
 

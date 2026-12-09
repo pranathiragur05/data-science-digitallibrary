@@ -5,6 +5,7 @@ import { useProgress } from '../lib/progress'
 import { site, student } from '../data/student'
 import { AppIcon } from './icons'
 import { CommandPalette } from './CommandPalette'
+import { DotField } from './DotField'
 
 const flatLinks = navGroups.flatMap((g) => g.links)
 
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell">
+      <DotField />
       <header className="topnav">
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">

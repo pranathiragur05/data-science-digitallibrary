@@ -22,6 +22,33 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // If the app bundle cannot start (for example index.html opened straight
+      // from disk, where there is no dev server to compile the source), show a
+      // short hint instead of an empty page.
+      (function () {
+        var root = document.getElementById('root')
+        var note = document.createElement('div')
+        note.style.cssText =
+          'display:none;max-width:44rem;margin:18vh auto;padding:0 1.5rem;' +
+          'font-family:Georgia,serif;line-height:1.65;color:#e8e3d8;background:#060a14'
+        note.innerHTML =
+          '<h1 style="font-size:1.6rem;color:#d9b46c;margin:0 0 .8rem">This page needs a server, or a standalone copy</h1>' +
+          '<p style="margin:0 0 .6rem">You opened <code>index.html</code> directly. That file is the source entry point: it loads <code>src/main.tsx</code>, which a browser cannot run on its own.</p>' +
+          '<p style="margin:0">Either open <strong>Pranathi-Digital-Library.html</strong> in this same folder (double-click it), or run <code>npm run dev</code> and visit <code>http://127.0.0.1:5173</code>.</p>'
+        document.body.appendChild(note)
+        var tries = 0
+        var timer = setInterval(function () {
+          if (root.children.length) {
+            note.remove()
+            clearInterval(timer)
+          } else if (++tries > 12) {
+            note.style.display = 'block'
+            clearInterval(timer)
+          }
+        }, 250)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

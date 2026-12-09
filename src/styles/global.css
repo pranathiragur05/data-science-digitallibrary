@@ -175,9 +175,20 @@ code {
 /* ── Shell ────────────────────────────────────────────────── */
 
 .shell {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+/* Moving 3D dot field, painted behind all page content */
+.dot-field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .topnav {
@@ -355,6 +366,8 @@ code {
 }
 
 .shell-main {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -827,44 +840,6 @@ kbd {
   background:
     radial-gradient(120% 90% at 100% 0%, rgba(217, 180, 108, 0.14), transparent 55%),
     linear-gradient(158deg, rgba(20, 33, 56, 0.92), rgba(8, 14, 26, 0.96));
-}
-
-.hero-card-code {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-  color: var(--gold-dim);
-  margin: 0 0 6px;
-}
-
-.hero-card h2 {
-  font-size: 1.95rem;
-  line-height: 1.1;
-  color: var(--parchment);
-}
-
-.hero-card-ring {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 22px 0;
-  padding: 18px 0;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.hero-card-facts {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.hero-card-facts strong {
-  color: var(--parchment);
-  font-weight: 500;
-  margin-right: 4px;
 }
 
 /* ── Page head ────────────────────────────────────────────── */
@@ -3545,11 +3520,178 @@ kbd {
   }
 }
 
+/* ── ID card in the hero ──────────────────────────────────── */
+
+.hero-id {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero-id-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hero-id-head .kicker {
+  margin: 0;
+}
+
+.hero-id-facts {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.hero-id-facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.hero-id-facts dt {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.hero-id-facts dd {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--parchment);
+  text-align: right;
+}
+
+.hero-id-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.idcard-compact {
+  padding: 14px 16px;
+  border-radius: 13px;
+}
+
+.idcard-compact::before {
+  inset: 5px;
+  border-radius: 9px;
+}
+
+.idcard-compact .idcard-head {
+  gap: 7px;
+  padding-bottom: 7px;
+}
+
+.idcard-compact .idcard-crest {
+  font-size: 0.68rem;
+}
+
+.idcard-compact .idcard-uni strong {
+  font-size: 0.76rem;
+}
+
+.idcard-compact .idcard-uni small {
+  font-size: 0.4rem;
+  letter-spacing: 0.07em;
+}
+
+.idcard-compact .idcard-session {
+  padding: 1px 5px;
+  font-size: 0.46rem;
+}
+
+.idcard-compact .idcard-body {
+  grid-template-columns: 52px minmax(0, 1fr) 36px;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.idcard-compact .idcard-photo {
+  height: 62px;
+}
+
+.idcard-compact .idcard-photo span {
+  font-size: 1.2rem;
+}
+
+.idcard-compact .idcard-photo small {
+  font-size: 0.36rem;
+  letter-spacing: 0.1em;
+}
+
+.idcard-compact .idcard-name {
+  font-size: 0.96rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.idcard-compact .idcard-programme {
+  margin-bottom: 6px;
+  font-size: 0.41rem;
+  letter-spacing: 0.07em;
+}
+
+.idcard-compact .idcard-fields dl {
+  gap: 3px 8px;
+}
+
+.idcard-compact .idcard-fields dt {
+  font-size: 0.37rem;
+  letter-spacing: 0.08em;
+}
+
+.idcard-compact .idcard-fields dd {
+  font-size: 0.53rem;
+}
+
+.idcard-compact .qr-grid {
+  width: 32px;
+  height: 32px;
+  background-size: 6px 6px;
+}
+
+.idcard-compact .idcard-qr small {
+  font-size: 0.34rem;
+  letter-spacing: 0.12em;
+}
+
+.idcard-compact .idcard-foot {
+  gap: 7px;
+  padding-top: 6px;
+}
+
+.idcard-compact .idcard-barcode {
+  min-width: 60px;
+  height: 9px;
+}
+
+.idcard-compact .idcard-code {
+  font-size: 0.46rem;
+}
+
+.idcard-compact .idcard-subjects {
+  display: none;
+}
+
 /* ── Print ────────────────────────────────────────────────── */
 
 @media print {
   body {
     background: #fff;
+  }
+
+  .dot-field {
+    display: none;
   }
 
   .topnav,
