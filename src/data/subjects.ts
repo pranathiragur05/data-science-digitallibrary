@@ -14,7 +14,7 @@ const dataScience: Subject = {
     {
       id: 'ds-m1',
       no: 1,
-      title: 'Foundations & the 3Vs of Data',
+      title: 'Introduction',
       summary:
         'What data science actually is, where data comes from, and why volume, variety and velocity decide which tools you can use.',
       minutes: 42,
@@ -65,7 +65,7 @@ const dataScience: Subject = {
     {
       id: 'ds-m2',
       no: 2,
-      title: 'Preprocessing & Cleaning',
+      title: 'Data Extraction',
       summary:
         'Missing values, duplicates, wrong types, categorical encoding, scaling and outliers — the decisions that decide whether a model works.',
       minutes: 55,
@@ -116,7 +116,7 @@ const dataScience: Subject = {
     {
       id: 'ds-m3',
       no: 3,
-      title: 'Feature Selection & Dimensionality Reduction',
+      title: 'Data Visualization',
       summary:
         'Fewer, better columns: filter, wrapper and embedded selection, plus PCA and the correlation traps that fool people.',
       minutes: 48,
@@ -167,7 +167,7 @@ const dataScience: Subject = {
     {
       id: 'ds-m4',
       no: 4,
-      title: 'Statistical Analytics & Inference',
+      title: 'Statistical Thinking',
       summary:
         'Descriptive statistics, distributions, sampling, hypothesis tests and the difference between correlation and cause.',
       minutes: 58,
@@ -218,7 +218,7 @@ const dataScience: Subject = {
     {
       id: 'ds-m5',
       no: 5,
-      title: 'Visualisation & Communicating Results',
+      title: 'Time Series Analysis and Predictive Modelling',
       summary:
         'Choosing the right chart, building it well in Matplotlib and Seaborn, annotating for meaning, and not misleading anyone.',
       minutes: 45,
