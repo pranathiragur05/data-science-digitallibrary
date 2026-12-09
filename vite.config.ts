@@ -9,5 +9,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // Keep small images inside the JS bundle, so the single-file build stays self-contained.
+    assetsInlineLimit: 96 * 1024,
   },
 })

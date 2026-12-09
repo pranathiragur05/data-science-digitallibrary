@@ -1,5 +1,6 @@
 import { student } from '../data/student'
 import { subjects } from '../data/subjects'
+import photoUrl from '../assets/pranathi-photo.webp'
 
 /** The student ID card. `compact` shrinks it for narrow panels. */
 export function StudentCard({ compact = false }: { compact?: boolean }) {
@@ -19,8 +20,7 @@ export function StudentCard({ compact = false }: { compact?: boolean }) {
 
       <div className="idcard-body">
         <div className="idcard-photo">
-          <span>{student.initials}</span>
-          <small>photo</small>
+          <img src={photoUrl} alt={student.name} />
         </div>
         <div className="idcard-fields">
           <p className="idcard-name">{student.name}</p>
