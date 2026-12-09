@@ -151,6 +151,13 @@ export const Icon = {
       <path d="M7 14h10v6H7z" />
     </svg>
   ),
+  download: (p: P) => (
+    <svg {...base(p)}>
+      <path d="M12 4v11" />
+      <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+      <path d="M4.5 19.5h15" />
+    </svg>
+  ),
   reset: (p: P) => (
     <svg {...base(p)}>
       <path d="M4 5.5V11h5.5" />

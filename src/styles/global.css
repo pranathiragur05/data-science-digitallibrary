@@ -1562,6 +1562,132 @@ kbd {
   color: var(--gold-2);
 }
 
+/* ── Page turner ─────────────────────────────────────────── */
+
+.book {
+  perspective: 1800px;
+}
+
+.page-sheet {
+  position: relative;
+  min-height: 420px;
+  padding: clamp(20px, 3vw, 34px) clamp(20px, 3vw, 36px) 58px;
+  border-radius: 14px;
+  border: 1px solid rgba(217, 180, 108, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008)),
+    rgba(12, 16, 26, 0.72);
+  box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.9);
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+.page-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  border-radius: 14px 0 0 14px;
+  background: linear-gradient(90deg, rgba(217, 180, 108, 0.22), transparent);
+}
+
+.page-sheet .reader-section {
+  margin-bottom: 24px;
+}
+
+.flip-next {
+  animation: flip-next 0.42s ease-out;
+}
+
+.flip-prev {
+  animation: flip-prev 0.42s ease-out;
+}
+
+@keyframes flip-next {
+  from {
+    opacity: 0;
+    transform: rotateY(-14deg) translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes flip-prev {
+  from {
+    opacity: 0;
+    transform: rotateY(12deg) translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-foot {
+  position: absolute;
+  left: clamp(20px, 3vw, 36px);
+  right: clamp(20px, 3vw, 36px);
+  bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 10px;
+}
+
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 180, 108, 0.28);
+  background: transparent;
+  color: var(--gold-2);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: rgba(217, 180, 108, 0.1);
+}
+
+.page-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.page-btn.is-next {
+  background: linear-gradient(135deg, var(--gold-2), var(--gold));
+  border-color: transparent;
+  color: #16120a;
+}
+
+.page-count {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-next,
+  .flip-prev {
+    animation: none;
+  }
+}
+
 .terms {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3343,6 +3469,9 @@ kbd {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 6px;
+    max-height: 152px;
+    overflow-y: auto;
+    padding-right: 4px;
   }
 
   .reader-toc button {

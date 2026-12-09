@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { allModules, getModule } from '../data/subjects'
 import { useProgress } from '../lib/progress'
+import { downloadPdf, pdfFilename, type PdfBlock } from '../lib/pdf'
 import { Badge, Btn, Card } from '../components/ui'
 import { AppIcon } from '../components/icons'
 import { NotFound } from '../components/NotFound'
@@ -10,8 +11,32 @@ export default function ModuleReader() {
   const { id } = useParams()
   const module = getModule(id ?? '')
   const { state, toggle, setNote } = useProgress()
-  const [active, setActive] = useState(0)
-  const sectionRefs = useRef<(HTMLElement | null)[]>([])
+  const [page, setPage] = useState(0)
+  const [dir, setDir] = useState<'next' | 'prev'>('next')
+
+  const pages = useMemo(() => {
+    if (!module) return []
+    const sections = module.sections.map((s) => ({ kind: 'section' as const, ...s }))
+    return [...sections, { kind: 'terms' as const, heading: 'Key terms', body: [] as string[] }]
+  }, [module])
+
+  const total = pages.length
+
+  useEffect(() => {
+    setPage(0)
+    setDir('next')
+  }, [id])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName
+      if (tag === 'TEXTAREA' || tag === 'INPUT') return
+      if (event.key === 'ArrowRight') setPage((p) => Math.min(total - 1, p + 1))
+      if (event.key === 'ArrowLeft') setPage((p) => Math.max(0, p - 1))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [total])
 
   if (!module) return <NotFound what="module" />
 
@@ -21,10 +46,31 @@ export default function ModuleReader() {
   const done = Boolean(state.modules[module.id])
   const note = state.notes[module.id] ?? ''
 
-  const jump = (i: number) => {
-    setActive(i)
-    sectionRefs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const go = (target: number, direction: 'next' | 'prev') => {
+    const clamped = Math.max(0, Math.min(total - 1, target))
+    if (clamped === page) return
+    setDir(direction)
+    setPage(clamped)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const save = () => {
+    const blocks: PdfBlock[] = [
+      ...module.sections.map((s) => ({ heading: s.heading, paragraphs: s.body })),
+      {
+        heading: 'Key terms',
+        paragraphs: module.terms.map((t) => `${t.term}: ${t.def}`),
+      },
+    ]
+    downloadPdf(
+      pdfFilename(module.no, module.title),
+      `Module ${String(module.no).padStart(2, '0')} - ${module.title}`,
+      `${module.subjectName} - ${module.subjectCode}\n${module.summary}\nRagur Pranathi - 24102A030103`,
+      blocks,
+    )
+  }
+
+  const current = pages[page]
 
   return (
     <div className="page reader">
@@ -46,6 +92,10 @@ export default function ModuleReader() {
               <span className="chip" key={t}>{t}</span>
             ))}
           </div>
+          <button className="done-btn" onClick={save} type="button">
+            <AppIcon name="download" width={13} height={13} />
+            Download PDF
+          </button>
           <button
             className={`done-btn ${done ? 'is-on' : ''}`}
             onClick={() => toggle('modules', module.id)}
@@ -59,11 +109,14 @@ export default function ModuleReader() {
 
       <div className="reader-grid">
         <aside className="reader-toc">
-          <p className="rail-label">In this module</p>
+          <p className="rail-label">Pages</p>
           <ol>
-            {module.sections.map((s, i) => (
+            {pages.map((s, i) => (
               <li key={s.heading}>
-                <button className={i === active ? 'is-active' : ''} onClick={() => jump(i)}>
+                <button
+                  className={i === page ? 'is-active' : ''}
+                  onClick={() => go(i, i > page ? 'next' : 'prev')}
+                >
                   <span>{String(i + 1).padStart(2, '0')}</span>
                   {s.heading}
                 </button>
@@ -72,43 +125,89 @@ export default function ModuleReader() {
           </ol>
           <div className="toc-note">
             <strong>{module.terms.length} key terms</strong>
-            <span>collected at the end</span>
+            <span>last page</span>
           </div>
         </aside>
 
         <article className="reader-body">
-          {module.sections.map((section, i) => (
-            <section
-              key={section.heading}
-              className="reader-section"
-              ref={(el) => {
-                sectionRefs.current[i] = el
-              }}
-            >
-              <h2 className="serif">
-                <span className="section-num">{String(i + 1).padStart(2, '0')}</span>
-                {section.heading}
-              </h2>
-              {section.body.map((p, j) => (
-                <p key={j}>{p}</p>
-              ))}
-            </section>
-          ))}
-
-          <section className="reader-section">
-            <h2 className="serif">
-              <span className="section-num">★</span>
-              Key terms
-            </h2>
-            <div className="terms">
-              {module.terms.map((t) => (
-                <div className="term" key={t.term}>
-                  <dt>{t.term}</dt>
-                  <dd>{t.def}</dd>
-                </div>
-              ))}
+          <div className="book">
+            <div className={`page-sheet flip-${dir}`} key={page}>
+              {current.kind === 'section' ? (
+                <section className="reader-section">
+                  <h2 className="serif">
+                    <span className="section-num">{String(page + 1).padStart(2, '0')}</span>
+                    {current.heading}
+                  </h2>
+                  {current.body.map((p, j) => (
+                    <p key={j}>{p}</p>
+                  ))}
+                </section>
+              ) : (
+                <section className="reader-section">
+                  <h2 className="serif">
+                    <span className="section-num">★</span>
+                    Key terms
+                  </h2>
+                  <div className="terms">
+                    {module.terms.map((t) => (
+                      <div className="term" key={t.term}>
+                        <dt>{t.term}</dt>
+                        <dd>{t.def}</dd>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+              <div className="page-foot">
+                <span className="mono muted small">
+                  {module.subjectCode} <span className="dot">·</span> {module.title}
+                </span>
+                <span className="mono muted small">
+                  {page + 1} / {total}
+                </span>
+              </div>
             </div>
-          </section>
+          </div>
+
+          <div className="page-controls">
+            <button className="page-btn" onClick={() => go(page - 1, 'prev')} disabled={page === 0} type="button">
+              <AppIcon name="arrow" width={13} height={13} style={{ transform: 'rotate(180deg)' }} />
+              Previous page
+            </button>
+            <span className="page-count mono">
+              Page {String(page + 1).padStart(2, '0')} of {String(total).padStart(2, '0')}
+            </span>
+            <button
+              className="page-btn is-next"
+              onClick={() => go(page + 1, 'next')}
+              disabled={page === total - 1}
+              type="button"
+            >
+              Next page
+              <AppIcon name="arrow" width={13} height={13} />
+            </button>
+          </div>
+
+          {page === total - 1 ? (
+            <nav className="reader-nav">
+              {prev ? (
+                <Link to={`/modules/${prev.id}`} className="reader-nav-link">
+                  <span>Previous module</span>
+                  <strong>{prev.title}</strong>
+                </Link>
+              ) : (
+                <span />
+              )}
+              {next ? (
+                <Link to={`/modules/${next.id}`} className="reader-nav-link is-next">
+                  <span>Next module</span>
+                  <strong>{next.title}</strong>
+                </Link>
+              ) : (
+                <Btn to="/labs" variant="outline" icon="arrow">On to the labs</Btn>
+              )}
+            </nav>
+          ) : null}
 
           <Card className="notes">
             <div className="notes-head">
@@ -128,25 +227,6 @@ export default function ModuleReader() {
               rows={5}
             />
           </Card>
-
-          <nav className="reader-nav">
-            {prev ? (
-              <Link to={`/modules/${prev.id}`} className="reader-nav-link">
-                <span>Previous</span>
-                <strong>{prev.title}</strong>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {next ? (
-              <Link to={`/modules/${next.id}`} className="reader-nav-link is-next">
-                <span>Next</span>
-                <strong>{next.title}</strong>
-              </Link>
-            ) : (
-              <Btn to="/labs" variant="outline" icon="arrow">On to the labs</Btn>
-            )}
-          </nav>
         </article>
       </div>
     </div>
