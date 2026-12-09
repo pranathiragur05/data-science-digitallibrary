@@ -1,4 +1,11 @@
-export type Section = { heading: string; body: string[] }
+export type Figure = {
+  src: string
+  caption: string
+  /** Show the picture after this many paragraphs (1 = after the first). Default: end of the page. */
+  after?: number
+}
+
+export type Section = { heading: string; body: string[]; figures?: Figure[] }
 
 export type KeyTerm = { term: string; def: string }
 

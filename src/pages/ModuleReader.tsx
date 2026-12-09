@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { allModules, getModule } from '../data/subjects'
 import { useProgress } from '../lib/progress'
-import { downloadPdf, pdfFilename, type PdfBlock } from '../lib/pdf'
+import { downloadPdf, loadPdfImage, pdfFilename, type PdfBlock } from '../lib/pdf'
 import { Badge, Btn, Card } from '../components/ui'
 import { AppIcon } from '../components/icons'
 import { NotFound } from '../components/NotFound'
@@ -13,6 +13,7 @@ export default function ModuleReader() {
   const { state, toggle, setNote } = useProgress()
   const [page, setPage] = useState(0)
   const [dir, setDir] = useState<'next' | 'prev'>('next')
+  const [building, setBuilding] = useState(false)
 
   const pages = useMemo(() => {
     if (!module) return []
@@ -54,20 +55,37 @@ export default function ModuleReader() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const save = () => {
-    const blocks: PdfBlock[] = [
-      ...module.sections.map((s) => ({ heading: s.heading, paragraphs: s.body })),
-      {
+  const save = async () => {
+    if (building) return
+    setBuilding(true)
+    try {
+      const blocks: PdfBlock[] = []
+      for (const section of module.sections) {
+        const block: PdfBlock = { heading: section.heading, paragraphs: section.body }
+        if (section.figures?.length) {
+          block.figures = []
+          for (const figure of section.figures) {
+            const image = await loadPdfImage(figure.src, figure.caption)
+            if (image) {
+              block.figures.push({ after: figure.after ?? section.body.length, image })
+            }
+          }
+        }
+        blocks.push(block)
+      }
+      blocks.push({
         heading: 'Key terms',
         paragraphs: module.terms.map((t) => `${t.term}: ${t.def}`),
-      },
-    ]
-    downloadPdf(
-      pdfFilename(module.no, module.title),
-      `Module ${String(module.no).padStart(2, '0')} - ${module.title}`,
-      `${module.subjectName} - ${module.subjectCode}\n${module.summary}\nRagur Pranathi - 24102A030103`,
-      blocks,
-    )
+      })
+      downloadPdf(
+        pdfFilename(module.no, module.title),
+        `Module ${String(module.no).padStart(2, '0')} - ${module.title}`,
+        `${module.subjectName} - ${module.subjectCode}\n${module.summary}\nRagur Pranathi - 24102A030103`,
+        blocks,
+      )
+    } finally {
+      setBuilding(false)
+    }
   }
 
   const current = pages[page]
@@ -92,9 +110,9 @@ export default function ModuleReader() {
               <span className="chip" key={t}>{t}</span>
             ))}
           </div>
-          <button className="done-btn" onClick={save} type="button">
+          <button className="done-btn" onClick={save} disabled={building} type="button">
             <AppIcon name="download" width={13} height={13} />
-            Download PDF
+            {building ? 'Preparing PDF…' : 'Download PDF'}
           </button>
           <button
             className={`done-btn ${done ? 'is-on' : ''}`}
@@ -138,9 +156,21 @@ export default function ModuleReader() {
                     <span className="section-num">{String(page + 1).padStart(2, '0')}</span>
                     {current.heading}
                   </h2>
-                  {current.body.map((p, j) => (
-                    <p key={j}>{p}</p>
-                  ))}
+                  {current.body.map((p, j) => {
+                    const here =
+                      current.figures?.filter((f) => (f.after ?? current.body.length) === j + 1) ?? []
+                    return (
+                      <Fragment key={j}>
+                        <p>{p}</p>
+                        {here.map((f) => (
+                          <figure className="reader-figure" key={f.src}>
+                            <img src={f.src} alt={f.caption} loading="lazy" />
+                            <figcaption>{f.caption}</figcaption>
+                          </figure>
+                        ))}
+                      </Fragment>
+                    )
+                  })}
                 </section>
               ) : (
                 <section className="reader-section">

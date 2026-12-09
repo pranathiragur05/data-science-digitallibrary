@@ -1552,6 +1552,31 @@ kbd {
   line-height: 1.82;
 }
 
+.reader-figure {
+  margin: 20px 0 22px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.reader-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.reader-figure figcaption {
+  padding: 8px 12px;
+  background: rgba(11, 18, 32, 0.92);
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: rgba(232, 226, 213, 0.72);
+}
+
 .reader-body .reader-section:first-of-type > p:first-of-type::first-letter {
   float: left;
   padding-right: 12px;

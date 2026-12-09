@@ -42,6 +42,9 @@ export default function Home() {
             <Btn to="/modules" variant="outline">
               Browse modules
             </Btn>
+            <Btn to="/careers" variant="outline" icon="trophy">
+              Hackathons
+            </Btn>
           </div>
           <dl className="hero-stats">
             <div>
