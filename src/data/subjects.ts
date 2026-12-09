@@ -794,20 +794,20 @@ const cloud: Subject = {
   code: '22CS102011',
   name: 'Cloud Computing',
   short: 'Cloud',
-  tagline: 'Design for failure, then measure the bill.',
+  tagline: 'Rent the capacity, keep the responsibility.',
   blurb:
-    'Five modules and six labs on service models, virtualisation and containers, storage, networking and identity, and the DevOps practice that keeps it all running.',
+    'Five modules and six labs on cloud fundamentals and virtualisation, cloud models and architectures, cloud services and capacity planning, then PaaS and IaaS as separate service models.',
   faculty: 'S. Bosubabu',
   accent: 'teal',
   modules: [
     {
       id: 'cl-m1',
       no: 1,
-      title: 'Cloud Fundamentals & Service Models',
+      title: 'Fundamental Cloud Computing and Virtualization',
       summary:
-        'The definition, history and economics of cloud, plus IaaS, PaaS, SaaS and the deployment models that sit underneath.',
-      minutes: 40,
-      topics: ['NIST model', 'IaaS/PaaS/SaaS', 'Public/private', 'Economics'],
+        'The NIST definition and its five characteristics, the history that led to pay-per-use computing, and the hypervisor that turns one server into many.',
+      minutes: 48,
+      topics: ['NIST model', 'History', 'Hypervisors', 'VMs', 'Consolidation'],
       sections: [
         {
           heading: 'The definition worth memorising',
@@ -817,207 +817,242 @@ const cloud: Subject = {
           ],
         },
         {
-          heading: 'IaaS, PaaS, SaaS — and the layers between',
+          heading: 'From time-sharing to the utility model',
           body: [
-            'IaaS gives you virtual machines, storage and networks; you manage the operating system and everything above it. PaaS gives you a runtime and takes the OS away — push code, get a URL. SaaS gives you a finished application and takes everything away except your data and configuration.',
-            'The boundary is a responsibility line, not a product category. Serverless functions (FaaS) sit inside PaaS: you supply a handler, the platform supplies scaling and the idle cost of zero. Managed databases, queues and object stores blur the line further, which is why the honest question is always "who patches this at 3 a.m.?"',
+            'The idea is old. Mainframes shared one machine between many users in the 1960s; grid computing joined many machines into one job in the 1990s; utility computing proposed billing for compute like electricity. What changed in the 2000s was the combination of cheap commodity hardware, hardware-assisted virtualisation and a public network fast enough to reach it.',
+            'Amazon opened S3 and EC2 to the public in 2006. The economic shift is the real story: capital expenditure on a three-year hardware purchase became operating expenditure per hour. That moves the decision from "can we afford the servers" to "is this service worth its bill".',
           ],
         },
         {
-          heading: 'Deployment models',
+          heading: 'Virtualisation is the technology underneath',
           body: [
-            'Public cloud is multi-tenant infrastructure owned by a provider. Private cloud is dedicated infrastructure with cloud characteristics, often on-premises. Hybrid connects the two with consistent identity and networking. Community cloud serves a shared constituency such as a university system.',
-            'Most real estates are hybrid whether or not anyone says so: a campus ERP in the server room, backups in object storage, a public web front end. The design work is in the seams — identity, network paths, data residency and latency.',
+            'A hypervisor creates and runs virtual machines, each with its own guest operating system and its own kernel. Type 1 (bare metal: ESXi, Hyper-V, KVM) runs directly on the hardware and dominates data centres. Type 2 (VirtualBox, VMware Workstation) runs on a host operating system and is for development.',
+            'Because the hypervisor owns the hardware, a provider can give each customer a machine that behaves like a real computer, isolate tenants from each other, and move a running machine to another host. Without that layer, multi-tenant cloud would not exist.',
           ],
         },
         {
-          heading: 'Why the economics changed',
+          heading: 'How one CPU becomes many — and faster than before',
           body: [
-            'Capital expenditure becomes operating expenditure: no three-year hardware purchase, no idle rack. But pay-per-use is only cheaper when usage is managed. Forgotten volumes, idle load balancers, over-provisioned instances and cross-region egress are the standard ways a cloud bill doubles.',
-            'Tag every resource with owner, environment and project from day one. Cost is an engineering property like latency, and it is much easier to keep cheap than to make cheap.',
+            'Older approaches used binary translation or paravirtualisation, where the guest kernel is modified to call the hypervisor directly. Modern CPUs add hardware-assisted virtualisation (Intel VT-x, AMD-V) with a new privilege ring for the hypervisor, so the common instruction path runs at near-native speed.',
+            'Memory and I/O need their own help: second-level address translation maps guest physical memory to machine memory, and device passthrough or SR-IOV gives a guest direct access to a network card. This is why virtual machines are slower than bare metal for some workloads but perfectly fine for most.',
+          ],
+        },
+        {
+          heading: 'What virtualisation buys you',
+          body: [
+            'Consolidation is the first gain: servers that sat at 15% utilisation share hardware that now runs near 60%. Templates and snapshots make a new environment a copy instead of an install. Live migration lets maintenance happen without an outage, and isolation makes a compromised tenant a contained problem.',
+            'The cost is a full guest operating system per instance: gigabytes of image, tens of seconds to boot, and the same patch applied many times. Containers answer that cost by sharing one kernel, which is why both models still exist.',
           ],
         },
       ],
       terms: [
-        { term: 'Multitenancy', def: 'Many customers sharing pooled infrastructure, isolated logically.' },
-        { term: 'Elasticity', def: 'Automatic, rapid addition and release of capacity.' },
-        { term: 'Egress', def: 'Data leaving the provider network — usually the billed direction.' },
+        { term: 'Multitenancy', def: 'Many customers sharing pooled hardware, isolated logically.' },
+        { term: 'Hypervisor', def: 'Software that creates and runs virtual machines on one host.' },
+        { term: 'Live migration', def: 'Moving a running virtual machine to another host with no outage.' },
       ],
     },
     {
       id: 'cl-m2',
       no: 2,
-      title: 'Virtualisation & Containers',
+      title: 'Understanding Cloud Models and Architectures',
       summary:
-        'Hypervisors, VM isolation, container images and how Kubernetes schedules them — with the trade-offs that matter.',
-      minutes: 52,
-      topics: ['Hypervisors', 'VMs', 'Docker', 'Images', 'Kubernetes'],
+        'Public, private, hybrid and community clouds; the layers of a cloud system; and the reference design of a stateless application tier over shared managed data.',
+      minutes: 46,
+      topics: ['Deployment models', 'Layers', 'Regions/AZ', 'Stateless', 'Reference design'],
       sections: [
         {
-          heading: 'Hypervisors and the two flavours',
+          heading: 'Deployment models',
           body: [
-            'A hypervisor creates and runs virtual machines, each with its own kernel. Type 1 (bare metal: ESXi, Hyper-V, KVM) runs directly on hardware and dominates data centres. Type 2 (VirtualBox, VMware Workstation) runs on a host OS and is for development.',
-            'VMs give strong isolation and a familiar machine model, at the cost of a full guest OS per instance: gigabytes of image, tens of seconds to boot, and duplicated patching. They remain the right choice for untrusted workloads and for software that insists on controlling its own kernel.',
+            'Public cloud is multi-tenant infrastructure owned by a provider. Private cloud is dedicated infrastructure that has cloud characteristics, often on-premises. Hybrid connects the two with consistent identity and networking. Community cloud serves a shared constituency such as a university system.',
+            'Most real estates are hybrid whether or not anyone says so: a campus ERP in the server room, backups in object storage, a public web front end. The design work is in the seams — identity, network paths, data residency and latency.',
           ],
         },
         {
-          heading: 'Containers share the kernel',
+          heading: 'The layers of a cloud architecture',
           body: [
-            'A container packages an application with its dependencies and uses Linux namespaces for isolation and cgroups for resource limits. There is no guest kernel, so images are megabytes and start in under a second. The trade-off is a weaker security boundary: a kernel exploit can cross containers.',
-            'A Dockerfile builds an image layer by layer, caching each instruction. Copy dependency manifests and install before copying source so code changes do not invalidate the dependency layer. Use a slim or distroless base, run as a non-root user, and pin versions.',
+            'Read any cloud system from the outside in. The client layer is the browser or mobile app. The edge layer is DNS, a content delivery network and a load balancer. The application layer runs the code that answers requests. The data layer holds state. Identity and operations cut across all of them.',
+            'A diagram that shows these layers, the direction of every call, and which parts are managed by the provider is worth more than any amount of prose. It is also the first thing an examiner or an interviewer will ask you to draw.',
           ],
         },
         {
-          heading: 'Orchestration: what Kubernetes actually gives you',
+          heading: 'Regions, zones and the failure you design for',
           body: [
-            'Kubernetes gives you declarative desired state: you submit a Deployment, controllers reconcile reality toward it. It adds self-healing, rolling updates, service discovery, horizontal scaling and secret/config distribution.',
-            'A Deployment owns a ReplicaSet which owns Pods; a Service gives them a stable virtual IP; an Ingress routes external traffic. Requests and limits are not optional — without them one noisy pod can starve a node, and the scheduler cannot place workloads sensibly.',
+            'A region is a geographic area; a zone is one or more data centres inside it with independent power and network. An availability zone exists so that one building failure is not an outage. A regional failure is rarer and much more expensive to survive, so only data you cannot rebuild goes cross-region.',
+            'Three design rules follow. Spread the application tier across at least two zones. Keep the database in a managed service that fails over across zones. Accept that cross-region traffic adds latency and egress cost, and put it where a real requirement justifies it.',
           ],
         },
         {
-          heading: 'Choosing between them',
+          heading: 'A reference design: stateless app, shared state',
           body: [
-            'Default to containers for stateless services and batch jobs. Use a managed container service if you want orchestration without operating the control plane. Use VMs for stateful legacy systems, licensing constraints or kernel-level requirements.',
-            'Stateless is the property that makes all of this easy: any instance can serve any request, so scaling is just adding copies. Push session state into a shared store and file uploads into object storage, and the platform can replace a failed instance without anyone noticing.',
+            'Put a load balancer in front of two or more identical application instances in private subnets. Let them be stateless: no session in memory, no uploaded file on local disk. Sessions go to a shared cache, files to object storage, records to a managed database, slow work to a queue.',
+            'Stateless is the property that makes everything else easy. Any instance can serve any request, so scaling is adding copies, a crash is an instance the load balancer stops sending to, and a deploy is a rolling replacement. The same design works on a virtual machine, a container platform or a function.',
+          ],
+        },
+        {
+          heading: 'Trade-offs to name out loud',
+          body: [
+            'A monolith is one deployable unit: simple to run, hard to scale by part. Microservices scale and fail independently, at the price of network calls, versioning and much more operational work. Serverless removes idle cost and host management, and adds cold starts, execution time limits and a harder local test loop.',
+            'Choose the simplest architecture that meets the requirement, and say why. "One service, two instances, one managed database" is a defensible answer for a college project, and a better one than a diagram nobody on the team can operate.',
           ],
         },
       ],
       terms: [
-        { term: 'Namespace', def: 'Kernel feature isolating process, network and mount views.' },
-        { term: 'cgroup', def: 'Kernel feature limiting CPU, memory and I/O per process group.' },
-        { term: 'Reconciliation', def: 'Controllers continuously driving actual state to declared state.' },
+        { term: 'Availability zone', def: 'An isolated data-centre group inside a region.' },
+        { term: 'Stateless service', def: 'A service that keeps no per-user data between requests.' },
+        { term: 'Managed service', def: 'A service the provider patches, backs up and fails over.' },
       ],
     },
     {
       id: 'cl-m3',
       no: 3,
-      title: 'Cloud Storage & Databases',
+      title: 'Understanding Cloud Services, Applications and Capacity Planning',
       summary:
-        'Object, block and file storage; consistency, replication and durability; and picking a managed database.',
-      minutes: 46,
-      topics: ['Object/block/file', 'Durability', 'Consistency', 'CAP', 'Managed DB'],
+        'The service catalogue from infrastructure to software, what changes when an application is built for the cloud, and how to size and scale capacity ahead of demand.',
+      minutes: 52,
+      topics: ['Service models', 'Cloud apps', 'Forecasting', 'Sizing', 'Autoscaling'],
       sections: [
         {
-          heading: 'Three storage shapes',
+          heading: 'The service catalogue and the responsibility line',
           body: [
-            'Object storage (S3, GCS, Blob) stores immutable blobs under a key with rich metadata, accessed over HTTP. It is effectively unlimited, cheap per gigabyte, and the default home for uploads, backups, logs and static sites. It is not a filesystem: no partial in-place edits, and listing is comparatively slow.',
-            'Block storage (EBS, persistent disks) presents a virtual disk attached to one instance — databases, boot volumes, anything needing low-latency random writes. File storage (EFS, Filestore) offers a shared POSIX mount for several instances, which is convenient and usually the slowest and priciest option.',
+            'IaaS gives you virtual machines, storage and networks; you manage the operating system and everything above it. PaaS gives you a runtime and takes the OS away — push code, get a URL. SaaS gives you a finished application and takes everything away except your data and configuration.',
+            'The boundary is a responsibility line, not a product category. Serverless functions sit inside PaaS: you supply a handler, the platform supplies scaling and zero idle cost. Managed databases, queues and object stores blur the line further, which is why the honest question is always "who patches this at 3 a.m.?"',
           ],
         },
         {
-          heading: 'Durability, availability and replication',
+          heading: 'What changes when an application is built for the cloud',
           body: [
-            'Durability is the probability data is not lost; availability is the fraction of time it can be read. Object stores advertise eleven nines of durability by replicating within a region, but a single-region bucket can still be unavailable during a regional incident.',
-            'Replication choices are a budget decision. Multi-AZ replication survives a data-centre failure. Cross-region replication survives a regional failure and adds latency and egress cost. Versioning plus object lock is what actually protects you from a bad delete or ransomware.',
+            'It must scale out, so it must hold no local state. It must start fast, so its dependencies are pinned and its build is reproducible. It must survive an instance dying, so retries are idempotent and timeouts exist everywhere. It must be configurable per environment, so nothing about hosts or passwords is compiled in.',
+            'The twelve-factor list is a useful checklist: one codebase, dependencies declared, config in the environment, backing services as attached resources, stateless processes, logs as a stream. Skip any of them and the platform fights you instead of helping.',
           ],
         },
         {
-          heading: 'Consistency and CAP, without the folklore',
+          heading: 'Capacity planning in numbers',
           body: [
-            'CAP says that during a network partition a distributed system must choose consistency or availability. It does not say "pick two of three" at all times — partitions are rare, so the useful framing is PACELC: when there is a partition, choose C or A; when there is not, choose latency or consistency.',
-            'Strong consistency means every read sees the latest write. Eventual consistency means replicas converge, quickly in practice. Both are correct answers for different data: a bank balance needs strong reads, a follower count does not.',
+            'Start from measurement, not opinion. Find the baseline load, the peak load and how long the peak lasts. Divide the peak request rate by the rate one instance handles at an acceptable latency from a load test. Add headroom for growth, failover and slow start — 30 to 50% is a normal starting point for a small system.',
+            'Little\u2019s law turns a rate into a count: average requests in the system equals arrival rate times average time in the system. It explains why halving response time halves the capacity you need, and why a slow query is a capacity problem as much as a performance one.',
           ],
         },
         {
-          heading: 'Choosing a managed database',
+          heading: 'Scaling strategies',
           body: [
-            'Relational (Postgres, MySQL) for transactions, joins and constraints. Document (MongoDB, Firestore) for flexible nested records. Key-value and cache (Redis, DynamoDB) for very high throughput by key. Analytical columnar (BigQuery, Redshift) for scanning billions of rows. Search (OpenSearch) for text relevance.',
-            'Managed means the provider handles patching, backups and failover — not that you can ignore schema design, indexes or connection limits. Start relational unless you have a measured reason not to; changing a data model later is far more expensive than choosing Postgres early.',
+            'Vertical scaling means a bigger instance: quick, simple, and capped by the largest machine available. Horizontal scaling means more instances: no practical cap, but it needs a stateless design and a load balancer. Scheduled scaling suits a timetable you already know, such as a lab portal that spikes at 9 a.m.',
+            'Autoscaling answers the rest. Target tracking keeps a metric such as average CPU or requests per instance near a value you set. Scale out early on the metric that leads load, scale in slowly with a cool-down, and check queue depth rather than CPU for worker pools that are always busy.',
+          ],
+        },
+        {
+          heading: 'Cost, quota and the capacity conversation',
+          body: [
+            'Capacity also has hard limits. Every provider sets quotas per region for instances, addresses and volumes; a plan that ignores them fails at the worst moment. Check the quota before the event, not during it.',
+            'Price the plan honestly: on-demand for spiky work, reserved or committed capacity for a steady baseline, spot for batch jobs that can lose a machine. Set budget alerts, tag resources by owner, and delete what is idle. Capacity review without a cost estimate is unfinished.',
           ],
         },
       ],
       terms: [
-        { term: 'Durability', def: 'Probability that stored data is not lost over a year.' },
-        { term: 'PACELC', def: 'Partition: Availability or Consistency; Else: Latency or Consistency.' },
-        { term: 'Object lock', def: 'Write-once retention preventing deletion or modification.' },
+        { term: 'Headroom', def: 'Spare capacity kept above expected peak load.' },
+        { term: 'Target tracking', def: 'Scaling that holds a chosen metric near a set value.' },
+        { term: 'Quota', def: 'A provider limit on how much of a resource one account may use.' },
       ],
     },
     {
       id: 'cl-m4',
       no: 4,
-      title: 'Networking, Security & Identity',
+      title: 'PaaS',
       summary:
-        'VPCs, subnets, routing, security groups, TLS and the identity model that should carry your whole architecture.',
-      minutes: 54,
-      topics: ['VPC', 'Subnets', 'Security groups', 'IAM', 'Encryption'],
+        'Platform as a service: the provider runs the operating system, runtime and scaling, and you ship code, configuration and data.',
+      minutes: 40,
+      topics: ['Runtime', 'Buildpacks', 'Managed data', 'Scaling', 'Lock-in'],
       sections: [
         {
-          heading: 'A VPC in one paragraph',
+          heading: 'What PaaS removes from your job',
           body: [
-            'A virtual private cloud is your own isolated network range, divided into subnets that each live in one availability zone. Public subnets have a route to an internet gateway; private subnets reach the internet through a NAT gateway and accept no inbound traffic from it.',
-            'Put load balancers, bastions and nothing else in public subnets. Put application servers, databases and caches in private subnets. This single layout prevents most accidental exposure, and it costs nothing to get right at the start.',
+            'On a raw virtual machine you patch the OS, install the language, wire the web server, configure the TLS certificate and build your own deploy script. On PaaS all of that belongs to the provider. You give a source repository or an image, and you get a URL that scales.',
+            'App Engine, Heroku, Azure App Service and Elastic Beanstalk are the classic examples; so are container platforms where the control plane is managed. The service model is the same in every case: a runtime contract in exchange for control.',
           ],
         },
         {
-          heading: 'Security groups and NACLs',
+          heading: 'Deploying: buildpacks, containers and configuration',
           body: [
-            'Security groups are stateful, allow-only firewalls attached to resources: return traffic is automatically permitted. Network ACLs are stateless and operate at the subnet boundary, requiring explicit rules in both directions.',
-            'Reference security groups by id rather than by CIDR range, so "the app tier may talk to the database on 5432" survives every IP change. Never open 0.0.0.0/0 on a database port or SSH. Use a session manager instead of a public bastion.',
+            'A buildpack inspects the source, detects the language and version, installs dependencies and produces a runnable image. A container-based platform skips detection and runs your Dockerfile. The buildpack route is less work; the container route is more predictable and portable.',
+            'Configuration comes from environment variables, never from files in the repository. The filesystem is ephemeral: anything written to disk is lost on the next restart or deploy, so uploads go to object storage and sessions to a shared store. Nothing should exist only on one running instance.',
           ],
         },
         {
-          heading: 'Identity is the new perimeter',
+          heading: 'Managed services behind the platform',
           body: [
-            'IAM answers who may do what on which resource under which conditions: principal, action, resource, condition. Grant roles to workloads, never long-lived access keys in code. Use an instance profile or workload identity so credentials are short-lived and rotated by the platform.',
-            'Least privilege means starting from deny and adding what a task needs. Separation of duties means the deploy role cannot read customer data and the analytics role cannot delete buckets. Enable MFA on every human identity, especially the root account.',
+            'A platform is only half the application. The database, cache, queue and object store are attached resources, usually managed too: the provider handles backups, patching and failover, and you handle schema, indexes and connection limits.',
+            'Connection limits are the classic trap. Each instance opens its own pool, so scaling from two instances to twenty can exhaust a small database. Use a pooler, cap connections per instance, or move read traffic to a replica before the platform scales you.',
           ],
         },
         {
-          heading: 'Encryption and secrets',
+          heading: 'Scaling and the limits you will meet',
           body: [
-            'Encrypt in transit with TLS everywhere, including inside the VPC. Encrypt at rest with provider-managed keys by default and customer-managed keys where regulation or rotation policy demands it. Key management is a distinct responsibility, not a checkbox.',
-            'Secrets belong in a secrets manager injected at runtime, never in git, never in an image layer, never in a front-end bundle. Rotate them on a schedule and after any suspected exposure. Log access to secrets, because reading a production credential should be an auditable event.',
+            'PaaS scaling is usually a number of instances behind a router, driven by request rate or CPU. It is genuinely easy — until a cold start, a request timeout of thirty seconds or a memory limit kills the job. Read the platform limits before you design around them.',
+            'Long-running work does not belong in a web process. Move it to a background worker or a scheduled job, and let the web tier stay fast and short-lived. A request that waits for a ten-minute import will fail on every platform, no matter how it is priced.',
+          ],
+        },
+        {
+          heading: 'When PaaS is the right answer',
+          body: [
+            'Choose PaaS when the team is small, the application is a standard web service, and time to a working deployment matters more than tuning the operating system. The price per instance hour is higher than a bare virtual machine; the engineering hours it saves are usually larger.',
+            'The real risk is lock-in: proprietary build steps, add-ons and APIs that do not exist elsewhere. Keep the application in a container, keep configuration in environment variables, and keep the database standard, and a move stays a project rather than a rewrite.',
           ],
         },
       ],
       terms: [
-        { term: 'CIDR block', def: 'Notation such as 10.0.0.0/16 defining an IP range.' },
-        { term: 'Least privilege', def: 'Only the permissions a task actually needs, nothing more.' },
-        { term: 'NAT gateway', def: 'Lets private subnets reach outbound internet without inbound access.' },
+        { term: 'Buildpack', def: 'Tooling that detects a language and builds a runnable image.' },
+        { term: 'Ephemeral filesystem', def: 'Local disk that is lost on restart or redeploy.' },
+        { term: 'Vendor lock-in', def: 'Cost and effort of moving away from one provider.' },
       ],
     },
     {
       id: 'cl-m5',
       no: 5,
-      title: 'DevOps, CI/CD & Cloud Native',
+      title: 'IaaS',
       summary:
-        'Infrastructure as code, pipelines that gate on tests, observability that finds the slow query, and cost control.',
-      minutes: 50,
-      topics: ['IaC', 'CI/CD', 'Observability', 'SLOs', 'Cost'],
+        'Infrastructure as a service: virtual machines, networks, images and storage that you control end to end, with the patching and operations that come with them.',
+      minutes: 44,
+      topics: ['Instances', 'Images', 'VPC', 'Storage', 'Operations'],
       sections: [
         {
-          heading: 'Infrastructure as code',
+          heading: 'What you get, and what you must do',
           body: [
-            'Terraform and CloudFormation describe infrastructure in version-controlled files. Plan before apply, review the plan in the pull request, and keep state in a locked remote backend. If infrastructure is clicked together in a console, nobody can rebuild it and nobody can review it.',
-            'Treat environments identically: the same modules, different variables. Drift between staging and production is the most reliable source of "it worked yesterday" failures.',
+            'IaaS sells compute, network and storage as separate primitives: a virtual machine, a subnet, a disk, an address. The provider owns the hardware, the hypervisor and the physical network. You own the guest OS, its patches, its users, its firewall rules, its backups and its monitoring.',
+            'That split is the whole decision. IaaS gives the most control and the most work. Compare it with PaaS, where the operating system is not yours to break — or to fix at midnight.',
           ],
         },
         {
-          heading: 'A pipeline worth having',
+          heading: 'Instances, images and families',
           body: [
-            'On every push: lint, type-check, unit test, build an immutable image tagged with the commit sha, scan dependencies, push to a registry. On merge to main: deploy to staging, run smoke and integration tests, then promote the same image to production behind a manual gate.',
-            'Deploy the exact artefact you tested. Rebuilding from source at deploy time reintroduces the difference you were trying to eliminate. Make rollback a one-step operation, and prefer small frequent releases so a bad change is a small change.',
+            'Instance families trade CPU against memory: general purpose, burstable for small steady workloads, compute optimised, memory optimised, and GPU for training. Sizing means matching the family and the size to a measured profile, not to the largest number in the list.',
+            'An image is a bootable template; a snapshot is a saved disk. Build a golden image with your patches, monitoring agent and hardening already applied, then start every instance from it. User-data and cloud-init run the last few steps at first boot, so a new machine is configured, not hand-built.',
           ],
         },
         {
-          heading: 'Observability: logs, metrics and traces',
+          heading: 'Networking and storage from the machine up',
           body: [
-            'Metrics tell you that something is wrong, logs tell you what, traces tell you where. Structured JSON logs with a request id correlate across services. RED metrics (rate, errors, duration) for services and USE metrics (utilisation, saturation, errors) for resources cover most of what you need.',
-            'Alert on symptoms users feel, not on every CPU spike. An SLO — for example, 99.9% of requests under 400 ms over 30 days — turns alerting into a budget conversation. Page a human only when the error budget is genuinely at risk.',
+            'Your instances live in a virtual private cloud divided into subnets, each in one zone. Public subnets route to an internet gateway; private subnets reach out through a NAT gateway and accept nothing inbound. Security groups are stateful, allow-only firewalls attached to the instance itself.',
+            'Block storage is a virtual disk for one instance — boot volumes and databases. Object storage is for files, backups and logs, reached over HTTP. Snapshots protect both, but only a restore you have actually performed counts as a backup.',
           ],
         },
         {
-          heading: 'Reliability and cost are the same conversation',
+          heading: 'Operating IaaS without it becoming a second job',
           body: [
-            'Design for failure: retries with exponential backoff and jitter, timeouts everywhere, idempotent writes, circuit breakers, and a queue between a user request and slow work. Assume every network call fails sometimes and every instance dies eventually.',
-            'Then right-size. Autoscale on the metric that reflects load, use spot instances for batch work, delete unattached volumes, expire old object versions, and set budgets with alerts. Architecture review without a cost estimate is unfinished.',
+            'Patch on a schedule, using the golden image plus a rolling replacement rather than editing live servers. Disable password SSH, use short-lived keys or a session manager, and keep the management port closed to the internet.',
+            'Give every instance a role, not a stored access key, so credentials come from the platform and expire. Ship logs and metrics off the machine, because a dead instance cannot report why it died. Describe all of it in Terraform, so the estate can be rebuilt and reviewed.',
+          ],
+        },
+        {
+          heading: 'When IaaS is right, and what it really costs',
+          body: [
+            'Use IaaS for stateful legacy software, licence-bound products, kernel-level requirements, or a workload that needs a specific machine shape. Use it when you need a network you design, not a platform you borrow.',
+            'The hourly price is only part of the bill. Add the engineering time for patching, backups, monitoring and incidents, and the idle instances nobody deleted. IaaS is cheap per hour and expensive per team; count both before you choose it.',
           ],
         },
       ],
       terms: [
-        { term: 'Idempotency', def: 'Repeating an operation produces the same end state.' },
-        { term: 'SLO', def: 'A measurable reliability target agreed with the user.' },
-        { term: 'Canary release', def: 'Sending a small share of traffic to a new version first.' },
+        { term: 'Instance family', def: 'A group of machine shapes with a fixed CPU-to-memory ratio.' },
+        { term: 'Golden image', def: 'A pre-patched, hardened template every instance starts from.' },
+        { term: 'Snapshot', def: 'A point-in-time copy of a disk, used for restore.' },
       ],
     },
   ],
