@@ -11,6 +11,7 @@ type Dot = {
 /**
  * A slow field of dots drifting toward the viewer in perspective.
  * Pure canvas 2D, no dependencies, no layout impact.
+ * The dots leave short trails and lean with the pointer, so the field reads as depth.
  */
 export function DotField() {
   const ref = useRef<HTMLCanvasElement | null>(null)
@@ -21,8 +22,8 @@ export function DotField() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const DEPTH = 1500
-    const FOV = 640
+    const DEPTH = 1600
+    const FOV = 660
 
     let width = 0
     let height = 0
@@ -32,6 +33,10 @@ export function DotField() {
     let frame = 0
     let rotate = 0
     let running = true
+    let tiltX = 0
+    let tiltY = 0
+    let aimX = 0
+    let aimY = 0
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -56,12 +61,24 @@ export function DotField() {
       cx = width / 2
       cy = height / 2
       const area = width * height
-      const count = Math.max(120, Math.min(340, Math.round(area / 5200)))
+      const count = Math.max(160, Math.min(420, Math.round(area / 4600)))
       dots = Array.from({ length: count }, () => makeDot(true))
     }
 
     const draw = (step: boolean) => {
-      ctx.clearRect(0, 0, width, height)
+      if (step) {
+        // Fade the last frame instead of clearing it, so fast dots leave a trail.
+        ctx.globalCompositeOperation = 'destination-out'
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)'
+        ctx.fillRect(0, 0, width, height)
+        ctx.globalCompositeOperation = 'source-over'
+
+        tiltX += (aimX - tiltX) * 0.05
+        tiltY += (aimY - tiltY) * 0.05
+      } else {
+        ctx.clearRect(0, 0, width, height)
+      }
+
       const sway = Math.sin(rotate) * 46
 
       for (const dot of dots) {
@@ -77,31 +94,49 @@ export function DotField() {
           }
         }
 
-        const rx = dot.x + sway
         const scale = FOV / dot.z
-        const sx = cx + rx * scale
-        const sy = cy + dot.y * scale
-        if (sx < -40 || sx > width + 40 || sy < -40 || sy > height + 40) continue
+        const near = Math.max(0, 1 - dot.z / DEPTH)
+        // Nearer dots lean further with the pointer, which gives the parallax depth.
+        const sx = cx + (dot.x + sway) * scale + tiltX * 78 * near
+        const sy = cy + dot.y * scale + tiltY * 52 * near
+        if (sx < -60 || sx > width + 60 || sy < -60 || sy > height + 60) continue
 
-        const near = 1 - dot.z / DEPTH
         const radius = Math.max(0.7, dot.size * scale)
-        const alpha = Math.min(0.96, 0.3 + near * 0.7)
+        const alpha = Math.min(0.96, 0.2 + near * 0.8)
 
         // Soft halo, so the dot reads as a solid ball with depth
         if (radius > 1.4) {
+          const halo = radius * (2.2 + near * 1.6)
+          const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, halo)
+          glow.addColorStop(0, dot.gold ? 'rgba(240, 217, 166, 0.5)' : 'rgba(190, 214, 228, 0.4)')
+          glow.addColorStop(1, dot.gold ? 'rgba(217, 180, 108, 0)' : 'rgba(143, 176, 196, 0)')
+          ctx.globalAlpha = alpha * 0.6
+          ctx.fillStyle = glow
           ctx.beginPath()
-          ctx.arc(sx, sy, radius * 2.4, 0, Math.PI * 2)
-          ctx.fillStyle = dot.gold
-            ? `rgba(217, 180, 108, ${(alpha * 0.14).toFixed(3)})`
-            : `rgba(143, 176, 196, ${(alpha * 0.12).toFixed(3)})`
+          ctx.arc(sx, sy, halo, 0, Math.PI * 2)
           ctx.fill()
+          ctx.globalAlpha = 1
         }
 
+        const shade = ctx.createRadialGradient(
+          sx - radius * 0.35,
+          sy - radius * 0.4,
+          radius * 0.1,
+          sx,
+          sy,
+          radius,
+        )
+        if (dot.gold) {
+          shade.addColorStop(0, `rgba(255, 243, 214, ${alpha.toFixed(3)})`)
+          shade.addColorStop(1, `rgba(191, 150, 84, ${(alpha * 0.95).toFixed(3)})`)
+        } else {
+          shade.addColorStop(0, `rgba(232, 245, 252, ${alpha.toFixed(3)})`)
+          shade.addColorStop(1, `rgba(126, 164, 184, ${(alpha * 0.95).toFixed(3)})`)
+        }
+
+        ctx.fillStyle = shade
         ctx.beginPath()
         ctx.arc(sx, sy, radius, 0, Math.PI * 2)
-        ctx.fillStyle = dot.gold
-          ? `rgba(240, 217, 166, ${alpha.toFixed(3)})`
-          : `rgba(190, 214, 228, ${(alpha * 0.92).toFixed(3)})`
         ctx.fill()
       }
 
@@ -112,6 +147,11 @@ export function DotField() {
       if (!running) return
       draw(true)
       frame = window.requestAnimationFrame(loop)
+    }
+
+    const onPointer = (e: PointerEvent) => {
+      aimX = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1))
+      aimY = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1))
     }
 
     resize()
@@ -134,15 +174,23 @@ export function DotField() {
     }
 
     window.addEventListener('resize', onResize)
+    window.addEventListener('pointermove', onPointer)
     document.addEventListener('visibilitychange', onVisibility)
 
     return () => {
       running = false
       window.cancelAnimationFrame(frame)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('pointermove', onPointer)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
 
-  return <canvas ref={ref} className="dot-field" aria-hidden="true" />
+  return (
+    <div className="dot-field" aria-hidden="true">
+      <span className="dot-glow dot-glow-a" />
+      <span className="dot-glow dot-glow-b" />
+      <canvas ref={ref} />
+    </div>
+  )
 }
