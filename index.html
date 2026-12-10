@@ -5,10 +5,11 @@
       // GitHub Pages serves the repository root, and this file is the source
       // entry point that needs a server. Send readers to the built copy instead.
       if (/\.github\.io$/.test(location.hostname)) {
-        location.replace('./Pranathi-Digital-Library.html')
+        location.replace('./Pranathi-Digital-Library.html' + location.hash)
       }
     </script>
     <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-store" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#060a14" />
     <meta
