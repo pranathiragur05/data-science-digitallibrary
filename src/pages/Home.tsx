@@ -25,11 +25,7 @@ export default function Home() {
           <p className="kicker">
             {student.university} <span className="dot">·</span> {student.department}
           </p>
-          <h1 className="display hero-title">
-            A library that keeps
-            <br />
-            your <em>place</em>.
-          </h1>
+          <h1 className="display hero-title">STUDENT LIBRARY</h1>
           <p className="lede">
             Lecture notes, sixteen lab experiments and a real Python runtime — for Data Science and
             Cloud Computing. Read a module, run the code, mark it done. Everything you open is

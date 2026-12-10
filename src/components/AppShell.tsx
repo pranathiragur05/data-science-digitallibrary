@@ -6,6 +6,7 @@ import { site, student } from '../data/student'
 import { AppIcon } from './icons'
 import { CommandPalette } from './CommandPalette'
 import { DotField } from './DotField'
+import mbuLogo from '../assets/mbu-logo.webp'
 
 const flatLinks = navGroups.flatMap((g) => g.links)
 
@@ -27,6 +28,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="shell">
       <DotField />
+      <div className="topbar">
+        <Link to="/" className="topbar-logo" aria-label={`${site.fullName} home`}>
+          <img src={mbuLogo} alt="Mohan Babu University" />
+        </Link>
+      </div>
       <header className="topnav">
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">

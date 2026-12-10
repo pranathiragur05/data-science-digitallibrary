@@ -191,6 +191,40 @@ code {
   pointer-events: none;
 }
 
+/* University logo, centred above the navigation */
+.topbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 0;
+}
+
+.topbar-logo {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.topbar-logo img {
+  display: block;
+  height: 74px;
+  width: auto;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    padding-top: 12px;
+  }
+
+  .topbar-logo img {
+    height: 50px;
+  }
+}
+
 .topnav {
   position: sticky;
   top: 0;
