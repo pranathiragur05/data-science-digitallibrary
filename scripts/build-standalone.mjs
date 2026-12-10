@@ -17,6 +17,13 @@ const resolveAsset = (url) => join(dist, url.replace(/^\.?\//, ''))
 let html = readFileSync(join(dist, 'index.html'), 'utf8')
 let inlined = 0
 
+// The source entry forwards github.io visitors to this file. That forward must
+// not travel into the single-file copy, or the page would reload itself.
+html = html.replace(
+  /[ \t]*<!-- github-pages-redirect:[^>]*-->\n[ \t]*<script>[\s\S]*?<\/script>\n/,
+  '',
+)
+
 html = html.replace(
   /<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g,
   (_match, href) => {
