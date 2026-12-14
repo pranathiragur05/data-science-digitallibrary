@@ -17,6 +17,9 @@ export const student = {
   facultyRole: 'Assistant Professor',
   facultySubject: 'Data Science',
   location: 'Tirupati, Andhra Pradesh',
+  email: 'pranathiragur05@gmail.com',
+  phone: '6304047237',
+  cgpa: '9.04',
   // Fill these in with your own profile URLs — links hide when empty.
   linkedin: 'https://www.linkedin.com/in/pranathi-ragur-891355381/',
   github: 'https://github.com/pranathiragur05',

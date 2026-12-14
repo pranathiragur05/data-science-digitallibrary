@@ -1,48 +1,94 @@
-import { site, student } from '../data/student'
-import { allLabs, allModules, subjects } from '../data/subjects'
-import { useProgress } from '../lib/progress'
-import { Card, PageHead, SectionHead, Btn } from '../components/ui'
+import { student } from '../data/student'
+import { Card, PageHead, Btn } from '../components/ui'
 import { AppIcon } from '../components/icons'
 
+const skills = [
+  'Python',
+  'Java',
+  'C',
+  'SQL',
+  'Power BI',
+  'Pandas',
+  'Scikit-learn',
+  'Streamlit',
+]
+
+const projects = [
+  {
+    name: 'Predictive Maintenance System',
+    detail:
+      'A machine-learning project on equipment sensor data. It finds the patterns that come before a failure. Built with Python, Pandas, Scikit-learn and Streamlit.',
+  },
+  {
+    name: 'Road Analysis Dashboard',
+    detail:
+      'An interactive Power BI dashboard on road data. It shows the main insights as visual reports.',
+  },
+  {
+    name: 'Blinkit Sales Analysis Dashboard',
+    detail:
+      'A Power BI dashboard on sales performance, product trends and outlet-level business numbers.',
+  },
+]
+
+const education = [
+  {
+    course: 'B.Tech — Computer Science and Engineering (Data Science)',
+    place: 'Mohan Babu University',
+    note: `3rd year · ${student.year} · CGPA ${student.cgpa}`,
+  },
+  {
+    course: 'Intermediate',
+    place: 'Chaitanya Junior College',
+    note: '96%',
+  },
+  {
+    course: 'SSC',
+    place: 'Prasanna Bharathi High School, Tirupati',
+    note: '',
+  },
+]
+
+const certificates = [
+  'HackerRank — Java (Basic)',
+  'HackerRank — Python (2 stars)',
+  `Academic achievement — CGPA ${student.cgpa}`,
+]
+
+const interests = [
+  'Data Science',
+  'Data Analytics',
+  'Artificial Intelligence',
+  'Machine Learning',
+]
+
 export default function About() {
-  const { stats, reset } = useProgress()
-
-  const resetAll = () => {
-    if (window.confirm('Reset all progress, notes and selections saved on this device?')) reset()
-  }
-
   return (
     <div className="page">
       <PageHead
-        kicker="Colophon"
-        title={
-          <>
-            About <em>{site.name}</em>.
-          </>
-        }
-        lede={site.tagline}
+        kicker="Resume"
+        title={student.name}
+        lede={`B.Tech CSE (Data Science) student and aspiring data scientist. ${student.location}, India.`}
         aside={
           <div className="head-facts">
-            <div><span>Modules</span><strong>{allModules.length}</strong></div>
-            <div><span>Labs</span><strong>{allLabs.length}</strong></div>
-            <div><span>Subjects</span><strong>{subjects.length}</strong></div>
+            <div><span>Course</span><strong>B.Tech CSE (Data Science)</strong></div>
+            <div><span>Year</span><strong>3rd year · {student.year}</strong></div>
+            <div><span>CGPA</span><strong>{student.cgpa}</strong></div>
           </div>
         }
       />
 
       <div className="about-grid">
         <Card className="about-card">
-          <p className="kicker">What this is</p>
-          <h2 className="serif">A study desk, not a portal.</h2>
+          <p className="kicker">Career objective</p>
+          <h2 className="serif">Solve real problems with data.</h2>
           <p>
-            {site.fullName} collects the reading and practical work for two courses into one
-            paced, quiet interface. Notes are typed once and read slowly; code runs where you read it
-            rather than in another tab.
+            A third-year Computer Science student in Data Science, with a strong academic record
+            and hands-on work in Python, SQL, Power BI and machine learning.
           </p>
           <p>
-            Everything here belongs to {student.name} — {student.programme}, section{' '}
-            {student.section}, {student.university}. The library is a static application: no account,
-            no server, no analytics.
+            I want to use my analytical and programming skills on real problems, and keep building
+            experience that industry needs.
           </p>
           <div className="about-links">
             {student.linkedin ? (
@@ -50,89 +96,83 @@ export default function About() {
                 LinkedIn <AppIcon name="external" width={12} height={12} />
               </a>
             ) : null}
-            {student.github ? (
-              <a className="text-link" href={student.github} target="_blank" rel="noreferrer">
-                GitHub <AppIcon name="external" width={12} height={12} />
-              </a>
-            ) : null}
+            <a className="text-link" href={`mailto:${student.email}`}>
+              Email <AppIcon name="external" width={12} height={12} />
+            </a>
           </div>
         </Card>
 
         <Card className="about-card">
-          <p className="kicker">How it works</p>
-          <h2 className="serif">Local first.</h2>
+          <p className="kicker">Education</p>
+          <h2 className="serif">Mohan Babu University.</h2>
           <ul className="about-list">
+            {education.map((e) => (
+              <li key={e.course}>
+                <strong>{e.course}</strong> — {e.place}
+                {e.note ? ` · ${e.note}` : ''}
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card className="about-card">
+          <p className="kicker">Technical skills</p>
+          <h2 className="serif">Tools I use.</h2>
+          <div className="about-stats">
+            {skills.map((s) => (
+              <span key={s}>{s}</span>
+            ))}
+          </div>
+          <ul className="about-list">
+            <li><strong>Programming</strong> — Python, Java, C</li>
+            <li><strong>Database</strong> — SQL</li>
+            <li><strong>Visualisation</strong> — Power BI</li>
             <li>
-              <strong>Progress</strong> — module and lab completion, notes, roadmap ticks, target
-              role and streak live in this browser’s local storage.
-            </li>
-            <li>
-              <strong>Python</strong> — the playground downloads CPython compiled to WebAssembly
-              (Pyodide) on first run, then executes entirely on your device.
-            </li>
-            <li>
-              <strong>Search</strong> — Ctrl + K indexes every module, lab, subject and page.
+              <strong>Core areas</strong> — Data Science, Data Analysis, Artificial Intelligence,
+              Machine Learning (foundational knowledge)
             </li>
           </ul>
+        </Card>
+
+        <Card className="about-card">
+          <p className="kicker">Projects</p>
+          <h2 className="serif">Three builds.</h2>
+          <ul className="about-list">
+            {projects.map((p) => (
+              <li key={p.name}>
+                <strong>{p.name}</strong> — {p.detail}
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card className="about-card">
+          <p className="kicker">Certifications &amp; achievements</p>
+          <h2 className="serif">Proof of work.</h2>
+          <ul className="about-list">
+            {certificates.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
           <div className="about-stats">
-            <span>{stats.mastery}% mastery</span>
-            <span>{stats.streak}-day streak</span>
-            <span>{stats.challengesDone} challenges</span>
+            {interests.map((i) => (
+              <span key={i}>{i}</span>
+            ))}
           </div>
         </Card>
 
         <Card className="about-card">
-          <p className="kicker">Details</p>
-          <h2 className="serif">Every name in one file.</h2>
-          <p>
-            Personal details live in <code>src/data/student.ts</code>. Change the name, roll number,
-            faculty or links there and the sidebar, ID card and footer follow.
-          </p>
-          <p>
-            Course content lives in <code>src/data/subjects.ts</code> — modules, sections, key terms,
-            lab scripts and expected output. Adding a module is a matter of appending an object.
-          </p>
-          <Btn to="/id-card" variant="outline" icon="arrow">View the ID card</Btn>
+          <p className="kicker">Contact</p>
+          <h2 className="serif">Find me.</h2>
+          <ul className="about-list">
+            <li><strong>Location</strong> — {student.location}, India</li>
+            <li><strong>Phone</strong> — {student.phone}</li>
+            <li><strong>Email</strong> — {student.email}</li>
+            <li><strong>LinkedIn</strong> — pranathi-ragur-891355381</li>
+            {student.github ? <li><strong>GitHub</strong> — pranathiragur05</li> : null}
+          </ul>
+          <Btn to="/labs" variant="outline" icon="arrow">See my lab work</Btn>
         </Card>
-
-        <Card className="about-card">
-          <p className="kicker">Type & colour</p>
-          <h2 className="serif">Ink, navy and gold.</h2>
-          <div className="swatches">
-            <div><span className="swatch-lg" style={{ background: '#070c17' }} /><small>ink</small></div>
-            <div><span className="swatch-lg" style={{ background: '#0d1526' }} /><small>navy</small></div>
-            <div><span className="swatch-lg" style={{ background: '#d9b46c' }} /><small>gold</small></div>
-            <div><span className="swatch-lg" style={{ background: '#8fb0c4' }} /><small>steel</small></div>
-            <div><span className="swatch-lg" style={{ background: '#f1e9d8' }} /><small>parchment</small></div>
-          </div>
-          <p className="muted small">
-            Instrument Serif for display, Inter Tight for interface text, JetBrains Mono for code
-            and labels.
-          </p>
-        </Card>
-      </div>
-
-      <section className="section">
-        <SectionHead index="01" title="Maintenance" meta="Stored only on this device" />
-        <div className="maintenance">
-          <div>
-            <strong>Reset everything</strong>
-            <p className="muted small">
-              Clears module and lab completion, notes, roadmap ticks, challenge results, the target
-              role and the streak. Your saved playground code is separate and remains.
-            </p>
-          </div>
-          <button className="btn btn-outline btn-md" type="button" onClick={resetAll}>
-            <span>Reset progress</span>
-            <AppIcon name="reset" width={15} height={15} />
-          </button>
-        </div>
-      </section>
-
-      <div className="page-foot">
-        <span className="muted small">
-          {site.edition} · {student.university} · {student.department}
-        </span>
       </div>
     </div>
   )
