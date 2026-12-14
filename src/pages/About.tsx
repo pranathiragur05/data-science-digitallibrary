@@ -1,58 +1,49 @@
 import { student } from '../data/student'
-import { Card, PageHead, Btn } from '../components/ui'
 import { AppIcon } from '../components/icons'
 
-const skills = [
-  'Python',
-  'Java',
-  'C',
-  'SQL',
-  'Power BI',
-  'Pandas',
-  'Scikit-learn',
-  'Streamlit',
+const education = [
+  {
+    course: 'B.Tech — Computer Science and Engineering (Data Science)',
+    place: student.university,
+    note: `Currently pursuing 3rd year · CGPA: ${student.cgpa}`,
+  },
+  { course: 'Intermediate', place: 'Chaitanya Junior College', note: '96%' },
+  { course: 'SSC', place: 'Prasanna Bharathi High School, Tirupati', note: '' },
+]
+
+const skillGroups = [
+  { label: 'Programming', value: 'Python, Java, C' },
+  { label: 'Database', value: 'SQL' },
+  { label: 'Data Visualization', value: 'Power BI' },
+  {
+    label: 'Core Areas',
+    value:
+      'Data Science, Data Analysis, Artificial Intelligence, Machine Learning (foundational knowledge)',
+  },
 ]
 
 const projects = [
   {
     name: 'Predictive Maintenance System',
     detail:
-      'A machine-learning project on equipment sensor data. It finds the patterns that come before a failure. Built with Python, Pandas, Scikit-learn and Streamlit.',
+      'Developed a machine-learning project using equipment sensor data to identify potential failure patterns. Worked with Python, Pandas, Scikit-learn, and Streamlit.',
   },
   {
     name: 'Road Analysis Dashboard',
     detail:
-      'An interactive Power BI dashboard on road data. It shows the main insights as visual reports.',
+      'Created an interactive Power BI dashboard to explore road-related data and present key insights through visual reports.',
   },
   {
     name: 'Blinkit Sales Analysis Dashboard',
     detail:
-      'A Power BI dashboard on sales performance, product trends and outlet-level business numbers.',
+      'Built a Power BI dashboard to examine sales performance, product trends, and outlet-level business metrics.',
   },
 ]
 
-const education = [
-  {
-    course: 'B.Tech — Computer Science and Engineering (Data Science)',
-    place: 'Mohan Babu University',
-    note: `3rd year · ${student.year} · CGPA ${student.cgpa}`,
-  },
-  {
-    course: 'Intermediate',
-    place: 'Chaitanya Junior College',
-    note: '96%',
-  },
-  {
-    course: 'SSC',
-    place: 'Prasanna Bharathi High School, Tirupati',
-    note: '',
-  },
-]
-
-const certificates = [
-  'HackerRank — Java (Basic)',
-  'HackerRank — Python (2 stars)',
-  `Academic achievement — CGPA ${student.cgpa}`,
+const achievements = [
+  'HackerRank — Java (Basic) Certificate',
+  'HackerRank — Python (2 Stars)',
+  `Academic achievement: CGPA ${student.cgpa}`,
 ]
 
 const interests = [
@@ -65,115 +56,88 @@ const interests = [
 export default function About() {
   return (
     <div className="page">
-      <PageHead
-        kicker="Resume"
-        title={student.name}
-        lede={`B.Tech CSE (Data Science) student and aspiring data scientist. ${student.location}, India.`}
-        aside={
-          <div className="head-facts">
-            <div><span>Course</span><strong>B.Tech CSE (Data Science)</strong></div>
-            <div><span>Year</span><strong>3rd year · {student.year}</strong></div>
-            <div><span>CGPA</span><strong>{student.cgpa}</strong></div>
-          </div>
-        }
-      />
-
-      <div className="about-grid">
-        <Card className="about-card">
-          <p className="kicker">Career objective</p>
-          <h2 className="serif">Solve real problems with data.</h2>
-          <p>
-            A third-year Computer Science student in Data Science, with a strong academic record
-            and hands-on work in Python, SQL, Power BI and machine learning.
+      <article className="resume-sheet">
+        <header className="resume-head">
+          <h1 className="display resume-name">Pranathi Ragur</h1>
+          <p className="resume-role">
+            B.Tech CSE (Data Science) Student | Aspiring Data Scientist
           </p>
-          <p>
-            I want to use my analytical and programming skills on real problems, and keep building
-            experience that industry needs.
+          <p className="resume-meta">
+            Tirupati, Andhra Pradesh, India | {student.phone} | {student.email}
           </p>
-          <div className="about-links">
+          <p className="resume-meta">
             {student.linkedin ? (
               <a className="text-link" href={student.linkedin} target="_blank" rel="noreferrer">
-                LinkedIn <AppIcon name="external" width={12} height={12} />
+                LinkedIn: www.linkedin.com/in/pranathi-ragur-891355381{' '}
+                <AppIcon name="external" width={12} height={12} />
               </a>
             ) : null}
-            <a className="text-link" href={`mailto:${student.email}`}>
-              Email <AppIcon name="external" width={12} height={12} />
-            </a>
-          </div>
-        </Card>
+          </p>
+        </header>
 
-        <Card className="about-card">
-          <p className="kicker">Education</p>
-          <h2 className="serif">Mohan Babu University.</h2>
-          <ul className="about-list">
+        <section className="resume-block">
+          <h2 className="resume-label">Career objective</h2>
+          <p>
+            Motivated third-year Computer Science student specializing in Data Science, with a
+            strong academic record and practical exposure to Python, SQL, Power BI, and machine
+            learning. Interested in applying analytical and programming skills to solve real-world
+            problems and continuously building industry-relevant experience.
+          </p>
+        </section>
+
+        <section className="resume-block">
+          <h2 className="resume-label">Education</h2>
+          <div className="resume-rows">
             {education.map((e) => (
-              <li key={e.course}>
-                <strong>{e.course}</strong> — {e.place}
-                {e.note ? ` · ${e.note}` : ''}
-              </li>
-            ))}
-          </ul>
-        </Card>
-
-        <Card className="about-card">
-          <p className="kicker">Technical skills</p>
-          <h2 className="serif">Tools I use.</h2>
-          <div className="about-stats">
-            {skills.map((s) => (
-              <span key={s}>{s}</span>
+              <div className="resume-entry" key={e.course}>
+                <span>
+                  <strong>{e.course}</strong> | {e.place}
+                </span>
+                {e.note ? <span className="resume-note">{e.note}</span> : null}
+              </div>
             ))}
           </div>
-          <ul className="about-list">
-            <li><strong>Programming</strong> — Python, Java, C</li>
-            <li><strong>Database</strong> — SQL</li>
-            <li><strong>Visualisation</strong> — Power BI</li>
-            <li>
-              <strong>Core areas</strong> — Data Science, Data Analysis, Artificial Intelligence,
-              Machine Learning (foundational knowledge)
-            </li>
-          </ul>
-        </Card>
+        </section>
 
-        <Card className="about-card">
-          <p className="kicker">Projects</p>
-          <h2 className="serif">Three builds.</h2>
-          <ul className="about-list">
+        <section className="resume-block">
+          <h2 className="resume-label">Technical skills</h2>
+          <div className="resume-rows">
+            {skillGroups.map((s) => (
+              <div className="resume-entry" key={s.label}>
+                <span>
+                  <strong>{s.label}</strong>: {s.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="resume-block">
+          <h2 className="resume-label">Projects</h2>
+          <div className="resume-rows">
             {projects.map((p) => (
-              <li key={p.name}>
-                <strong>{p.name}</strong> — {p.detail}
-              </li>
-            ))}
-          </ul>
-        </Card>
-
-        <Card className="about-card">
-          <p className="kicker">Certifications &amp; achievements</p>
-          <h2 className="serif">Proof of work.</h2>
-          <ul className="about-list">
-            {certificates.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-          <div className="about-stats">
-            {interests.map((i) => (
-              <span key={i}>{i}</span>
+              <div className="resume-project" key={p.name}>
+                <strong>{p.name}</strong>
+                <p>{p.detail}</p>
+              </div>
             ))}
           </div>
-        </Card>
+        </section>
 
-        <Card className="about-card">
-          <p className="kicker">Contact</p>
-          <h2 className="serif">Find me.</h2>
-          <ul className="about-list">
-            <li><strong>Location</strong> — {student.location}, India</li>
-            <li><strong>Phone</strong> — {student.phone}</li>
-            <li><strong>Email</strong> — {student.email}</li>
-            <li><strong>LinkedIn</strong> — pranathi-ragur-891355381</li>
-            {student.github ? <li><strong>GitHub</strong> — pranathiragur05</li> : null}
+        <section className="resume-block">
+          <h2 className="resume-label">Certifications &amp; achievements</h2>
+          <ul className="resume-list">
+            {achievements.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
           </ul>
-          <Btn to="/labs" variant="outline" icon="arrow">See my lab work</Btn>
-        </Card>
-      </div>
+        </section>
+
+        <section className="resume-block">
+          <h2 className="resume-label">Areas of interest</h2>
+          <p>{interests.join(' • ')}</p>
+        </section>
+      </article>
     </div>
   )
 }
