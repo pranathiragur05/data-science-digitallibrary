@@ -26,11 +26,6 @@ export default function Home() {
             {student.university} <span className="dot">·</span> {student.department}
           </p>
           <h1 className="display hero-title">STUDENT LIBRARY</h1>
-          <p className="lede">
-            Lecture notes, sixteen lab experiments and a real Python runtime — for Data Science and
-            Cloud Computing. Read a module, run the code, mark it done. Everything you open is
-            remembered on this device.
-          </p>
           <div className="hero-actions">
             <Btn to="/playground" icon="arrow">
               Open the Python lab
