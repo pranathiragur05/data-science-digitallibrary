@@ -17,7 +17,6 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Practice',
     links: [
-      { to: '/playground', label: 'Playground', icon: 'terminal' },
       { to: '/skills', label: 'Skills', icon: 'compass' },
       { to: '/careers', label: 'Careers', icon: 'briefcase' },
     ],
