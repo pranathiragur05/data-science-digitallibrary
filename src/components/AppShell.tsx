@@ -71,7 +71,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button className="search-trigger" onClick={() => setPalette(true)}>
             <AppIcon name="search" width={15} height={15} />
             <span>Search the library</span>
-            <kbd>Ctrl K</kbd>
           </button>
           <Link to="/id-card" className="topbar-avatar" title={student.name}>
             {student.initials}
