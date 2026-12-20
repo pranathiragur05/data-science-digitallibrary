@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { getSubject, subjects } from '../data/subjects'
-import { hackathons, roles } from '../data/careers'
+import { roles } from '../data/careers'
 import { challenges } from '../data/skills'
 import { useProgress } from '../lib/progress'
 import { student } from '../data/student'
@@ -16,7 +16,6 @@ export default function Home() {
   const cloud = getSubject('cloud-computing')!
 
   const role = roles.find((r) => r.id === state.role)
-  const picks = (role ? hackathons.filter((h) => h.roles.includes(role.id)) : hackathons).slice(0, 2)
 
   return (
     <div className="page">
@@ -196,62 +195,7 @@ export default function Home() {
       </section>
 
       <section className="section">
-        <SectionHead
-          index="04"
-          title="Direction"
-          meta={role ? `Aligned to ${role.name}` : 'Pick a target role'}
-          action={<Link className="text-link" to="/careers">Careers <AppIcon name="arrow" width={13} height={13} /></Link>}
-        />
-        <div className="grid-2">
-          <Card className="role-card">
-            <p className="kicker">Target career goal</p>
-            {role ? (
-              <>
-                <h3 className="serif">{role.name}</h3>
-                <p className="muted">{role.blurb}</p>
-                <div className="chip-row">
-                  {role.stack.map((s) => (
-                    <span className="chip" key={s}>{s}</span>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <h3 className="serif">No role selected yet</h3>
-                <p className="muted">
-                  Choose Data Scientist, ML Engineer, Cloud Solutions Architect or Full-Stack AI
-                  Developer and the hackathon list here will re-align.
-                </p>
-              </>
-            )}
-            <Btn to="/careers" variant="outline" icon="arrow">
-              {role ? 'Change role' : 'Select a role'}
-            </Btn>
-          </Card>
-
-          <div className="stack">
-            <div className="stack-label">
-              <AppIcon name="trophy" width={13} height={13} />
-              {role ? 'Recommended hackathons' : 'Open hackathons'}
-            </div>
-            {picks.map((h) => (
-              <div className="mini-event" key={h.id}>
-                <div>
-                  <strong>{h.name}</strong>
-                  <small>{h.host}</small>
-                </div>
-                <span className="mini-event-mode">{h.mode}</span>
-              </div>
-            ))}
-            <Link className="text-link" to="/careers">
-              See all {hackathons.length} opportunities <AppIcon name="arrow" width={13} height={13} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <SectionHead index="05" title="Student record" meta="On file" />
+        <SectionHead index="04" title="Student record" meta="On file" />
         <Card className="record">
           <div className="record-main">
             <span className="record-avatar">{student.initials}</span>
